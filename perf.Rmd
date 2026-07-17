@@ -1,0 +1,158 @@
+---
+title: "Performance of subset operator on R lists"
+output: html_notebook
+---
+
+```{r}
+
+words <- read.csv("words.txt", stringsAsFactors=FALSE,
+                  header=FALSE)
+
+wordlist <- as.list(rep(1, length(words$V1)))
+names(wordlist) <- words$V1
+
+keys <- sample(words$V1, size=200)
+
+```
+
+System time is zero in these runs.  The relevant metrics are user CPU and elapsed time   
+```{r}
+time.lookup <- function(n) {
+
+    gc(verbose=FALSE, full=TRUE)
+    sublist <- sample(wordlist, n)
+
+    # walks list, retrieves a single value and discards it, no memory allocation dependent on list size, the 
+    # number of allocations as a result of the access is constant at 200   
+    t <- system.time({
+        for (key in keys) { sublist[[key]]}
+    }, gcFirst=FALSE)
+    gc(verbose=FALSE, full=TRUE)
+
+#     t[["elapsed"]]
+#     t[["user.self"]] + t[["sys.self"]] + t[["user.child"]] + t[["sys.child"]]
+    t[["user.self"]] + t[["user.child"]] 
+#     t[["sys.self"]]  + t[["sys.child"]]
+
+}
+```
+# Decreasing Size Order 
+to check whether cost is affected by the workload load history, possible GC effects for example (R's GC is a bit flaky at times) which should show up after the first couple of data points  
+```{r}
+
+sizes <- seq(from=90000, to=1000, by=-500)
+sizes <- seq(from=35000, to=21000, by=-100)
+
+sizes = c(sizes,sizes,sizes,sizes,sizes)
+times <- sapply(sizes, time.lookup)
+
+sizesUp = sizes
+timesUp = times
+
+```
+
+```{r}
+#plot(times ~ sizes, xlab="List size", ylab="Lookup time (seconds)",
+#     pch=20, las=1)
+plot(times ~ sizes, xlab="List size", ylab="Lookup time (seconds)",
+     pch=20, las=1)
+
+
+```
+
+# Increasing Size Order 
+```{r}
+
+sizes <- seq(from=1000, to=90000, by=500)
+sizes <- seq(from=21000, to=35000, by=100)
+sizes = c(sizes,sizes,sizes,sizes,sizes)
+
+#sizes <- rep(90000, 179)
+times <- sapply(sizes, time.lookup)
+
+sizesDown = sizes
+timesDown = times
+
+```
+
+```{r}
+#plot(times ~ sizes, xlab="List size", ylab="Lookup time (seconds)",
+#     pch=20, las=1)
+plot(times ~ sizes, xlab="List size", ylab="Lookup time (seconds)",
+     pch=20, las=1)
+
+
+```
+```{r}
+plot(round(abs(diff(times,differences=1)),digits = 3))
+
+```
+```{r}
+plot(sizes[2:length(sizes)], round(diff(times,differences=1),digits = 3))
+
+```
+
+```{r}
+#plot(round(abs(diff(times,differences=1)),digits = 3))
+plot(round(diff(times,differences=2),digits = 3))
+
+```
+```{r}
+plot(sizes[3:length(sizes)], round(diff(times,differences=2),digits = 3))
+```
+
+
+
+```{r}
+plot(lowess(abs(diff(times,differences=1)),f=0.1))
+```
+# A single size (90000) repeated 179 times 
+
+```{r}
+
+# sizes <- seq(from=1000, to=90000, by=500)
+sizes <- rep(90000, 178)
+sizes = c(sizes,sizes,sizes,sizes,sizes)
+
+times <- sapply(sizes, time.lookup)
+
+```
+
+```{r}
+#plot(times ~ sizes, xlab="List size", ylab="Lookup time (seconds)",
+#     pch=20, las=1)
+plot(sizes, times, xlab="List size", ylab="Lookup time (seconds)",
+     pch=20, las=1)
+
+
+```
+
+```{r}
+plot(round(abs(diff(times,differences=1)),digits = 3),sizes[2:length(sizes)])
+```
+
+```{r}
+plot(round(abs(diff(times,differences=2)),digits = 3),sizes[3:length(sizes)])
+```
+
+```{r}
+hist(times,breaks = 20)
+```
+
+```{r}
+hist(abs(diff(times,differences=1)),breaks = 20)
+```
+
+```{r}
+hist(abs(diff(times,differences=2)),breaks = 20)
+```
+
+```{r}
+plot(lowess(abs(diff(times,differences=1)),f=0.1))
+```
+```{r}
+
+plot(sizesUp, timesUp - rev(timesDown))
+
+```
+
