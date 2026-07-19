@@ -2,3 +2,5 @@
 .Rhistory
 .RData
 .Ruserdata
+perf.log
+perf.nb.html
