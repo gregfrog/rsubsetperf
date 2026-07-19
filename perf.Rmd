@@ -41,9 +41,9 @@ to check whether cost is affected by the workload load history, possible GC effe
 ```{r}
 
 sizes <- seq(from=90000, to=1000, by=-500)
-sizes <- seq(from=35000, to=21000, by=-100)
+#sizes <- seq(from=35000, to=21000, by=-100)
 
-sizes = c(sizes,sizes,sizes,sizes,sizes)
+#sizes = c(sizes,sizes,sizes,sizes,sizes)
 times <- sapply(sizes, time.lookup)
 
 sizesUp = sizes
@@ -64,8 +64,9 @@ plot(times ~ sizes, xlab="List size", ylab="Lookup time (seconds)",
 ```{r}
 
 sizes <- seq(from=1000, to=90000, by=500)
-sizes <- seq(from=21000, to=35000, by=100)
-sizes = c(sizes,sizes,sizes,sizes,sizes)
+
+#sizes <- seq(from=21000, to=35000, by=100)
+#sizes = c(sizes,sizes,sizes,sizes,sizes)
 
 #sizes <- rep(90000, 179)
 times <- sapply(sizes, time.lookup)
@@ -112,7 +113,7 @@ plot(lowess(abs(diff(times,differences=1)),f=0.1))
 
 # sizes <- seq(from=1000, to=90000, by=500)
 sizes <- rep(90000, 178)
-sizes = c(sizes,sizes,sizes,sizes,sizes)
+#sizes = c(sizes,sizes,sizes,sizes,sizes)
 
 times <- sapply(sizes, time.lookup)
 
